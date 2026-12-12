@@ -1,10 +1,19 @@
 <template>
   <div class="home-page">
-    <van-nav-bar
-      title="基础资料"
-      :right-text="userStore.isLoggedIn ? '退出' : ''"
-      @click-right="onLogout"
-    />
+    <van-nav-bar title="基础资料">
+      <template #right>
+        <van-button
+          size="small"
+          plain
+          type="primary"
+          class="font-scale-btn"
+          @click="onCycleFontScale"
+        >
+          字号·{{ fontScaleLabel }}
+        </van-button>
+        <span v-if="userStore.isLoggedIn" class="logout-link" @click="onLogout">退出</span>
+      </template>
+    </van-nav-bar>
     <div class="user-card">
       <van-icon name="user-o" size="24" />
       <div class="user-info">
@@ -27,15 +36,24 @@
 </template>
 
 <script setup>
-import { computed, onMounted } from 'vue'
+import { computed, onMounted, ref } from 'vue'
 import { useRouter } from 'vue-router'
 import { showToast } from 'vant'
 import { useUserStore } from '@/stores/user'
 import { BASIC_DATA_CATALOG } from '@/config/basicDataCatalog'
+import { cycleFontScale, getFontScaleLabel } from '@/utils/fontScale'
 
 const router = useRouter()
 const userStore = useUserStore()
 const catalog = BASIC_DATA_CATALOG
+
+// 字号档位标签（右上角按钮循环切换）
+const fontScaleLabel = ref(getFontScaleLabel())
+const onCycleFontScale = () => {
+  const next = cycleFontScale()
+  fontScaleLabel.value = next.label
+  showToast(`字号：${next.label}`)
+}
 
 const deptNames = computed(() => {
   const depts = userStore.userInfo?.dept ?? userStore.userInfo?.depts
@@ -77,16 +95,25 @@ onMounted(() => {
   border-radius: 8px;
 }
 .user-name {
-  font-size: 18px;
+  font-size: calc(18px * var(--app-font-scale));
   font-weight: 600;
   color: #323233;
   line-height: 1.5;
 }
 .user-dept {
   margin-top: 6px;
-  font-size: 14px;
+  font-size: calc(14px * var(--app-font-scale));
   color: #969799;
   line-height: 1.5;
+}
+/* 导航栏右侧：字号按钮与退出链接 */
+.font-scale-btn {
+  margin-right: 8px;
+}
+.logout-link {
+  color: var(--van-nav-bar-text-color);
+  font-size: calc(14px * var(--app-font-scale));
+  cursor: pointer;
 }
 
 /* iPad 及以上大屏：页面内容居中限宽，舒展不空旷，自定义字号同步放大 */
@@ -96,10 +123,10 @@ onMounted(() => {
     margin: 0 auto;
   }
   .user-name {
-    font-size: 20px;
+    font-size: calc(20px * var(--app-font-scale));
   }
   .user-dept {
-    font-size: 16px;
+    font-size: calc(16px * var(--app-font-scale));
   }
 }
 </style>

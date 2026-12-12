@@ -88,14 +88,14 @@ const onSubmit = async () => {
   margin-bottom: 32px;
 }
 .login-logo {
-  font-size: 30px;
+  font-size: calc(30px * var(--app-font-scale));
   font-weight: 600;
   color: #323233;
   line-height: 1.4;
 }
 .login-subtitle {
   margin-top: 10px;
-  font-size: 15px;
+  font-size: calc(15px * var(--app-font-scale));
   color: #969799;
   line-height: 1.5;
 }
@@ -110,10 +110,10 @@ const onSubmit = async () => {
     margin: 0 auto;
   }
   .login-logo {
-    font-size: 34px;
+    font-size: calc(34px * var(--app-font-scale));
   }
   .login-subtitle {
-    font-size: 17px;
+    font-size: calc(17px * var(--app-font-scale));
   }
 }
 </style>

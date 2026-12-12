@@ -7,7 +7,19 @@
       fixed
       placeholder
       @click-left="onClickLeft"
-    />
+    >
+      <template #right>
+        <van-button
+          size="small"
+          plain
+          type="primary"
+          class="font-scale-btn"
+          @click="onCycleFontScale"
+        >
+          字号·{{ fontScaleLabel }}
+        </van-button>
+      </template>
+    </van-nav-bar>
     <van-pull-refresh v-model="refreshing" @refresh="onRefresh" success-text="刷新成功">
       <van-list
         v-model:loading="listLoading"
@@ -33,11 +45,21 @@
 <script setup>
 import { ref, computed, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
+import { showToast } from 'vant'
 import { getCatalogEntry } from '@/config/basicDataCatalog'
 import { getBasicDataPage } from '@/api/basicData'
+import { cycleFontScale, getFontScaleLabel } from '@/utils/fontScale'
 
 const route = useRoute()
 const router = useRouter()
+
+// 字号档位标签（右上角按钮循环切换）
+const fontScaleLabel = ref(getFontScaleLabel())
+const onCycleFontScale = () => {
+  const next = cycleFontScale()
+  fontScaleLabel.value = next.label
+  showToast(`字号：${next.label}`)
+}
 
 const list = ref([])
 const listLoading = ref(false)
@@ -106,6 +128,10 @@ watch(
 .list-page {
   min-height: 100vh;
   background-color: #f7f8fa;
+}
+/* 导航栏右侧字号按钮 */
+.font-scale-btn {
+  margin-right: 8px;
 }
 
 /* iPad 及以上大屏：列表内容居中限宽，单行文字不拉太长、不空旷 */
