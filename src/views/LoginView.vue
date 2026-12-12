@@ -2,7 +2,7 @@
   <div class="login-page">
     <div class="login-header">
       <div class="login-logo">鲜果加工</div>
-      <div class="login-subtitle">ease-SaaS 移动端</div>
+      <div class="login-subtitle">食品加工管理系统</div>
     </div>
     <van-form @submit="onSubmit">
       <van-cell-group inset>

@@ -24,13 +24,9 @@
       </van-list>
     </van-pull-refresh>
 
-    <van-empty
-      v-if="error"
-      image="error"
-      description="接口暂未就绪（等待后端 BE-3 落地）"
-    >
-      <div class="error-detail">{{ entry?.apiPath }}/page：{{ error }}</div>
-    </van-empty>
+    <van-empty v-if="error" image="error" description="数据加载失败，请稍后重试或联系管理员" />
+
+    <van-empty v-else-if="!list.length && finished" description="暂无数据" />
   </div>
 </template>
 
@@ -110,11 +106,5 @@ watch(
 .list-page {
   min-height: 100vh;
   background-color: #f7f8fa;
-}
-.error-detail {
-  font-size: 12px;
-  color: #969799;
-  padding: 0 24px;
-  word-break: break-all;
 }
 </style>
