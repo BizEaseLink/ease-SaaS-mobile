@@ -16,6 +16,11 @@ const routes = [
     path: '/home',
     name: 'home',
     component: () => import('@/views/HomeView.vue')
+  },
+  {
+    path: '/list/:key',
+    name: 'basicDataList',
+    component: () => import('@/views/BasicDataListView.vue')
   }
 ]
 
