@@ -88,14 +88,16 @@ const onSubmit = async () => {
   margin-bottom: 32px;
 }
 .login-logo {
-  font-size: 28px;
+  font-size: 30px;
   font-weight: 600;
   color: #323233;
+  line-height: 1.4;
 }
 .login-subtitle {
-  margin-top: 8px;
-  font-size: 14px;
+  margin-top: 10px;
+  font-size: 15px;
   color: #969799;
+  line-height: 1.5;
 }
 .login-submit {
   margin: 24px 16px;

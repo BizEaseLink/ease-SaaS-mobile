@@ -77,13 +77,15 @@ onMounted(() => {
   border-radius: 8px;
 }
 .user-name {
-  font-size: 16px;
+  font-size: 18px;
   font-weight: 600;
   color: #323233;
+  line-height: 1.5;
 }
 .user-dept {
-  margin-top: 4px;
-  font-size: 12px;
+  margin-top: 6px;
+  font-size: 14px;
   color: #969799;
+  line-height: 1.5;
 }
 </style>

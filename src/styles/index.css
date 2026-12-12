@@ -7,4 +7,56 @@ body {
     Segoe UI, Arial, Roboto, 'PingFang SC', 'Hiragino Sans GB',
     'Microsoft Yahei', sans-serif;
   -webkit-font-smoothing: antialiased;
+  /* 基础正文放大（老年人友好）+ 行高放宽避免拥挤 */
+  font-size: 16px;
+  line-height: 1.6;
+}
+
+/* Vant 组件字号整体覆盖：面向老年用户放大可读性，375px 视口下不溢出 */
+:root {
+  /* 单元格（列表项） */
+  --van-cell-font-size: 16px;
+  --van-cell-title-font-size: 17px;
+  --van-cell-label-font-size: 14px;
+  --van-cell-label-line-height: 22px;
+  --van-cell-value-font-size: 15px;
+  --van-cell-vertical-padding: 14px;
+
+  /* 表单 */
+  --van-field-label-font-size: 16px;
+  --van-field-input-font-size: 17px;
+
+  /* 按钮 */
+  --van-button-font-size: 16px;
+  --van-button-default-height: 48px;
+
+  /* 导航栏 */
+  --van-nav-bar-title-font-size: 18px;
+  --van-nav-bar-title-font-weight: 600;
+  --van-nav-bar-height: 50px;
+
+  /* 分组标题 / 空态 / 列表提示 */
+  --van-cell-group-title-font-size: 16px;
+  --van-cell-group-title-line-height: 22px;
+  --van-empty-description-font-size: 15px;
+  --van-list-finished-text-font-size: 14px;
+  --van-list-loading-text-font-size: 14px;
+
+  /* 提示与图标 */
+  --van-toast-font-size: 15px;
+  --van-icon-size: 20px;
+}
+
+/* 显式类覆盖兜底（部分组件对 CSS 变量不敏感，直接覆盖确保生效） */
+.van-button {
+  font-size: 16px;
+}
+.van-cell__title {
+  font-size: 17px;
+}
+.van-field__label {
+  font-size: 16px;
+}
+.van-field input {
+  font-size: 16px;
 }
