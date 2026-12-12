@@ -12,9 +12,11 @@ body {
   line-height: 1.6;
 }
 
-/* 字号档位：大（1）/ 更大（1.15）/ 最大（1.3），由右上角字号按钮循环切换 */
+/* 字号档位：大（1）/ 更大（1.5）/ 最大（2），由右上角字号按钮循环切换
+   图标缩放：大 1.2 / 更大 1.5 / 最大 2（更温和，独立于文字） */
 :root {
   --app-font-scale: 1;
+  --app-icon-scale: 1.2;
 }
 
 /* Vant 组件字号整体覆盖：面向老年用户放大可读性，375px 视口下不溢出 */
@@ -47,9 +49,9 @@ body {
   --van-list-finished-text-font-size: calc(14px * var(--app-font-scale));
   --van-list-loading-text-font-size: calc(14px * var(--app-font-scale));
 
-  /* 提示与图标 */
+  /* 提示与图标（图标独立温和缩放） */
   --van-toast-font-size: calc(15px * var(--app-font-scale));
-  --van-icon-size: calc(20px * var(--app-font-scale));
+  --van-icon-size: calc(20px * var(--app-icon-scale));
 }
 
 /* 显式类覆盖兜底（部分组件对 CSS 变量不敏感，直接覆盖确保生效） */
@@ -66,7 +68,7 @@ body {
   font-size: calc(16px * var(--app-font-scale));
 }
 
-/* iPad 及以上大屏适配：内容容器居中限宽，字号进一步放大（老年人大屏可读性） */
+/* iPad 及以上大屏适配：字号进一步放大（老年人大屏可读性），无内容限宽 */
 @media screen and (min-width: 768px) {
   /* 基础正文在大屏放大 */
   body {
@@ -98,7 +100,7 @@ body {
     --van-list-loading-text-font-size: calc(16px * var(--app-font-scale));
 
     --van-toast-font-size: calc(16px * var(--app-font-scale));
-    --van-icon-size: calc(22px * var(--app-font-scale));
+    --van-icon-size: calc(22px * var(--app-icon-scale));
   }
 
   /* 显式类兜底同步放大（变量不敏感组件） */
@@ -113,12 +115,5 @@ body {
   }
   .van-field input {
     font-size: calc(18px * var(--app-font-scale));
-  }
-
-  /* Vant 内嵌分组（首页分类、登录表单）大屏居中限宽 */
-  .van-cell-group--inset {
-    max-width: 640px;
-    margin-left: auto;
-    margin-right: auto;
   }
 }

@@ -15,7 +15,7 @@
       </template>
     </van-nav-bar>
     <div class="user-card">
-      <van-icon name="user-o" size="24" />
+      <van-icon name="user-o" class="user-card-icon" />
       <div class="user-info">
         <div class="user-name">{{ userStore.nickname || '未登录' }}</div>
         <div class="user-dept">{{ deptNames }}</div>
@@ -116,12 +116,13 @@ onMounted(() => {
   cursor: pointer;
 }
 
-/* iPad 及以上大屏：页面内容居中限宽，舒展不空旷，自定义字号同步放大 */
+/* 用户卡片图标（随图标缩放系数放大） */
+.user-card-icon {
+  font-size: calc(24px * var(--app-icon-scale));
+}
+
+/* iPad 及以上大屏：自定义字号同步放大（无内容限宽） */
 @media screen and (min-width: 768px) {
-  .home-page {
-    max-width: 720px;
-    margin: 0 auto;
-  }
   .user-name {
     font-size: calc(20px * var(--app-font-scale));
   }

@@ -103,12 +103,8 @@ const onSubmit = async () => {
   margin: 24px 16px;
 }
 
-/* iPad 及以上大屏：登录内容居中限宽，不空旷，页头字号同步放大 */
+/* iPad 及以上大屏：页头字号同步放大（无内容限宽） */
 @media screen and (min-width: 768px) {
-  .login-page {
-    max-width: 560px;
-    margin: 0 auto;
-  }
   .login-logo {
     font-size: calc(34px * var(--app-font-scale));
   }
