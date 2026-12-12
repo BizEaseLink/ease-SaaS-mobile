@@ -88,4 +88,12 @@ onMounted(() => {
   color: #969799;
   line-height: 1.5;
 }
+
+/* iPad 及以上大屏：页面内容居中限宽，舒展不空旷 */
+@media screen and (min-width: 768px) {
+  .home-page {
+    max-width: 720px;
+    margin: 0 auto;
+  }
+}
 </style>

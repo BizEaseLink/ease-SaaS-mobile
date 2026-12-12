@@ -107,4 +107,12 @@ watch(
   min-height: 100vh;
   background-color: #f7f8fa;
 }
+
+/* iPad 及以上大屏：列表内容居中限宽，单行文字不拉太长、不空旷 */
+@media screen and (min-width: 768px) {
+  .list-page {
+    max-width: 720px;
+    margin: 0 auto;
+  }
+}
 </style>

@@ -102,4 +102,12 @@ const onSubmit = async () => {
 .login-submit {
   margin: 24px 16px;
 }
+
+/* iPad 及以上大屏：登录内容居中限宽，不空旷 */
+@media screen and (min-width: 768px) {
+  .login-page {
+    max-width: 560px;
+    margin: 0 auto;
+  }
+}
 </style>

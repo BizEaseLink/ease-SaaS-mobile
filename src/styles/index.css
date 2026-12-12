@@ -60,3 +60,13 @@ body {
 .van-field input {
   font-size: 16px;
 }
+
+/* iPad 及以上大屏适配：内容容器居中限宽，利用大屏空间但不空旷、字号保持协调 */
+@media screen and (min-width: 768px) {
+  /* Vant 内嵌分组（首页分类、登录表单）大屏居中限宽 */
+  .van-cell-group--inset {
+    max-width: 640px;
+    margin-left: auto;
+    margin-right: auto;
+  }
+}
