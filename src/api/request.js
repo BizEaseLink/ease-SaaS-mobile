@@ -38,7 +38,8 @@ service.interceptors.request.use((config) => {
 service.interceptors.response.use(
   (response) => {
     const res = response.data
-    if (res.code !== 0) {
+    // 成功码与 PC 端对齐：0 为标准成功码，200 为防御性兼容（PC service.ts:260 同款写法）
+    if (res.code !== 0 && res.code !== 200) {
       if (res.code === 401 && unauthorizedHandler) {
         clearAuth()
         unauthorizedHandler()
