@@ -21,6 +21,11 @@ const routes = [
     path: '/list/:key',
     name: 'basicDataList',
     component: () => import('@/views/BasicDataListView.vue')
+  },
+  {
+    path: '/receipt-entry',
+    name: 'receiptEntry',
+    component: () => import('@/views/ReceiptEntryView.vue')
   }
 ]
 
