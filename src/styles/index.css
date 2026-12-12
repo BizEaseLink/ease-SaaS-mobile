@@ -54,6 +54,59 @@ body {
   --van-icon-size: calc(20px * var(--app-icon-scale));
 }
 
+/* Vant 基础字号/行高：所有引用型组件字号自动跟随缩放（基础变量 + 直接 px 变量 + 图标尺寸） */
+:root {
+  --van-font-size-lg: calc(16px * var(--app-font-scale));
+  --van-font-size-md: calc(14px * var(--app-font-scale));
+  --van-font-size-sm: calc(12px * var(--app-font-scale));
+  --van-font-size-xs: calc(10px * var(--app-font-scale));
+  --van-line-height-lg: calc(22px * var(--app-font-scale));
+  --van-line-height-md: calc(20px * var(--app-font-scale));
+  --van-line-height-sm: calc(18px * var(--app-font-scale));
+  --van-line-height-xs: calc(14px * var(--app-font-scale));
+
+  --van-address-list-item-font-size: calc(13px * var(--app-font-scale));
+  --van-barrage-font-size: calc(16px * var(--app-font-scale));
+  --van-coupon-amount-font-size: calc(30px * var(--app-font-scale));
+  --van-dropdown-menu-title-font-size: calc(15px * var(--app-font-scale));
+  --van-field-error-message-font-size: calc(12px * var(--app-font-scale));
+  --van-number-keyboard-key-font-size: calc(28px * var(--app-font-scale));
+  --van-password-input-font-size: calc(20px * var(--app-font-scale));
+  --van-submit-bar-price-integer-font-size: calc(20px * var(--app-font-scale));
+
+  --van-action-bar-icon-size: calc(18px * var(--app-icon-scale));
+  --van-action-sheet-close-icon-size: calc(22px * var(--app-icon-scale));
+  --van-action-sheet-item-icon-size: calc(18px * var(--app-icon-scale));
+  --van-back-top-icon-size: calc(20px * var(--app-icon-scale));
+  --van-cascader-close-icon-size: calc(22px * var(--app-icon-scale));
+  --van-cascader-selected-icon-size: calc(18px * var(--app-icon-scale));
+  --van-cell-icon-size: calc(16px * var(--app-icon-scale));
+  --van-contact-card-add-icon-size: calc(40px * var(--app-icon-scale));
+  --van-contact-list-edit-icon-size: calc(16px * var(--app-icon-scale));
+  --van-field-clear-icon-size: calc(18px * var(--app-icon-scale));
+  --van-field-icon-size: calc(18px * var(--app-icon-scale));
+  --van-floating-bubble-icon-size: calc(28px * var(--app-icon-scale));
+  --van-grid-item-icon-size: calc(28px * var(--app-icon-scale));
+  --van-image-error-icon-size: calc(32px * var(--app-icon-scale));
+  --van-image-loading-icon-size: calc(32px * var(--app-icon-scale));
+  --van-image-preview-close-icon-size: calc(22px * var(--app-icon-scale));
+  --van-notice-bar-icon-size: calc(16px * var(--app-icon-scale));
+  --van-popover-action-icon-size: calc(20px * var(--app-icon-scale));
+  --van-popover-horizontal-action-icon-size: calc(16px * var(--app-icon-scale));
+  --van-popup-close-icon-size: calc(22px * var(--app-icon-scale));
+  --van-rate-icon-size: calc(20px * var(--app-icon-scale));
+  --van-share-sheet-icon-size: calc(48px * var(--app-icon-scale));
+  --van-step-icon-size: calc(12px * var(--app-icon-scale));
+  --van-submit-bar-tip-icon-size: calc(12px * var(--app-icon-scale));
+  --van-tabbar-item-icon-size: calc(22px * var(--app-icon-scale));
+  --van-toast-icon-size: calc(36px * var(--app-icon-scale));
+  --van-uploader-delete-icon-size: calc(14px * var(--app-icon-scale));
+  --van-uploader-file-icon-size: calc(20px * var(--app-icon-scale));
+  --van-uploader-icon-size: calc(24px * var(--app-icon-scale));
+  --van-uploader-loading-icon-size: calc(22px * var(--app-icon-scale));
+  --van-uploader-mask-icon-size: calc(22px * var(--app-icon-scale));
+}
+
 /* 显式类覆盖兜底（部分组件对 CSS 变量不敏感，直接覆盖确保生效） */
 .van-button {
   font-size: calc(16px * var(--app-font-scale));
@@ -101,6 +154,57 @@ body {
 
     --van-toast-font-size: calc(16px * var(--app-font-scale));
     --van-icon-size: calc(22px * var(--app-icon-scale));
+
+    /* 基础字号/行高与图标尺寸：基础放大 1.15 倍后随档位缩放 */
+    --van-font-size-lg: calc(18.4px * var(--app-font-scale));
+    --van-font-size-md: calc(16.1px * var(--app-font-scale));
+    --van-font-size-sm: calc(13.8px * var(--app-font-scale));
+    --van-font-size-xs: calc(11.5px * var(--app-font-scale));
+    --van-line-height-lg: calc(25.3px * var(--app-font-scale));
+    --van-line-height-md: calc(23px * var(--app-font-scale));
+    --van-line-height-sm: calc(20.7px * var(--app-font-scale));
+    --van-line-height-xs: calc(16.1px * var(--app-font-scale));
+
+    --van-address-list-item-font-size: calc(14.95px * var(--app-font-scale));
+    --van-barrage-font-size: calc(18.4px * var(--app-font-scale));
+    --van-coupon-amount-font-size: calc(34.5px * var(--app-font-scale));
+    --van-dropdown-menu-title-font-size: calc(17.25px * var(--app-font-scale));
+    --van-field-error-message-font-size: calc(13.8px * var(--app-font-scale));
+    --van-number-keyboard-key-font-size: calc(32.2px * var(--app-font-scale));
+    --van-password-input-font-size: calc(23px * var(--app-font-scale));
+    --van-submit-bar-price-integer-font-size: calc(23px * var(--app-font-scale));
+
+    --van-action-bar-icon-size: calc(20.7px * var(--app-icon-scale));
+    --van-action-sheet-close-icon-size: calc(25.3px * var(--app-icon-scale));
+    --van-action-sheet-item-icon-size: calc(20.7px * var(--app-icon-scale));
+    --van-back-top-icon-size: calc(23px * var(--app-icon-scale));
+    --van-cascader-close-icon-size: calc(25.3px * var(--app-icon-scale));
+    --van-cascader-selected-icon-size: calc(20.7px * var(--app-icon-scale));
+    --van-cell-icon-size: calc(18.4px * var(--app-icon-scale));
+    --van-contact-card-add-icon-size: calc(46px * var(--app-icon-scale));
+    --van-contact-list-edit-icon-size: calc(18.4px * var(--app-icon-scale));
+    --van-field-clear-icon-size: calc(20.7px * var(--app-icon-scale));
+    --van-field-icon-size: calc(20.7px * var(--app-icon-scale));
+    --van-floating-bubble-icon-size: calc(32.2px * var(--app-icon-scale));
+    --van-grid-item-icon-size: calc(32.2px * var(--app-icon-scale));
+    --van-image-error-icon-size: calc(36.8px * var(--app-icon-scale));
+    --van-image-loading-icon-size: calc(36.8px * var(--app-icon-scale));
+    --van-image-preview-close-icon-size: calc(25.3px * var(--app-icon-scale));
+    --van-notice-bar-icon-size: calc(18.4px * var(--app-icon-scale));
+    --van-popover-action-icon-size: calc(23px * var(--app-icon-scale));
+    --van-popover-horizontal-action-icon-size: calc(18.4px * var(--app-icon-scale));
+    --van-popup-close-icon-size: calc(25.3px * var(--app-icon-scale));
+    --van-rate-icon-size: calc(23px * var(--app-icon-scale));
+    --van-share-sheet-icon-size: calc(55.2px * var(--app-icon-scale));
+    --van-step-icon-size: calc(13.8px * var(--app-icon-scale));
+    --van-submit-bar-tip-icon-size: calc(13.8px * var(--app-icon-scale));
+    --van-tabbar-item-icon-size: calc(25.3px * var(--app-icon-scale));
+    --van-toast-icon-size: calc(41.4px * var(--app-icon-scale));
+    --van-uploader-delete-icon-size: calc(16.1px * var(--app-icon-scale));
+    --van-uploader-file-icon-size: calc(23px * var(--app-icon-scale));
+    --van-uploader-icon-size: calc(27.6px * var(--app-icon-scale));
+    --van-uploader-loading-icon-size: calc(25.3px * var(--app-icon-scale));
+    --van-uploader-mask-icon-size: calc(25.3px * var(--app-icon-scale));
   }
 
   /* 显式类兜底同步放大（变量不敏感组件） */
