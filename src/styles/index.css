@@ -61,8 +61,55 @@ body {
   font-size: 16px;
 }
 
-/* iPad 及以上大屏适配：内容容器居中限宽，利用大屏空间但不空旷、字号保持协调 */
+/* iPad 及以上大屏适配：内容容器居中限宽，字号进一步放大（老年人大屏可读性） */
 @media screen and (min-width: 768px) {
+  /* 基础正文在大屏放大 */
+  body {
+    font-size: 18px;
+  }
+
+  /* Vant 组件字号整体放大（变量层） */
+  :root {
+    --van-cell-font-size: 18px;
+    --van-cell-title-font-size: 20px;
+    --van-cell-label-font-size: 16px;
+    --van-cell-label-line-height: 26px;
+    --van-cell-value-font-size: 17px;
+    --van-cell-vertical-padding: 16px;
+
+    --van-field-label-font-size: 18px;
+    --van-field-input-font-size: 18px;
+
+    --van-button-font-size: 18px;
+    --van-button-default-height: 56px;
+
+    --van-nav-bar-title-font-size: 20px;
+    --van-nav-bar-height: 54px;
+
+    --van-cell-group-title-font-size: 18px;
+    --van-cell-group-title-line-height: 26px;
+    --van-empty-description-font-size: 16px;
+    --van-list-finished-text-font-size: 16px;
+    --van-list-loading-text-font-size: 16px;
+
+    --van-toast-font-size: 16px;
+    --van-icon-size: 22px;
+  }
+
+  /* 显式类兜底同步放大（变量不敏感组件） */
+  .van-button {
+    font-size: 18px;
+  }
+  .van-cell__title {
+    font-size: 20px;
+  }
+  .van-field__label {
+    font-size: 18px;
+  }
+  .van-field input {
+    font-size: 18px;
+  }
+
   /* Vant 内嵌分组（首页分类、登录表单）大屏居中限宽 */
   .van-cell-group--inset {
     max-width: 640px;
