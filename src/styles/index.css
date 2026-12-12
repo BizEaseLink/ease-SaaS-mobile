@@ -13,10 +13,12 @@ body {
 }
 
 /* 字号档位：大（1）/ 更大（1.5）/ 最大（2），由右上角字号按钮循环切换
-   图标缩放：大 1.2 / 更大 1.5 / 最大 2（更温和，独立于文字） */
+   图标缩放：大 1.2 / 更大 1.5 / 最大 2（更温和，独立于文字）
+   间距缩放：大 1 / 更大 1.2 / 最大 1.4（padding 等尺寸用温和倍率） */
 :root {
   --app-font-scale: 1;
   --app-icon-scale: 1.2;
+  --app-spacing-scale: 1;
 }
 
 /* Vant 组件字号整体覆盖：面向老年用户放大可读性，375px 视口下不溢出 */
@@ -107,18 +109,14 @@ body {
   --van-uploader-mask-icon-size: calc(22px * var(--app-icon-scale));
 }
 
-/* 显式类覆盖兜底（部分组件对 CSS 变量不敏感，直接覆盖确保生效） */
-.van-button {
-  font-size: calc(16px * var(--app-font-scale));
-}
-.van-cell__title {
-  font-size: calc(17px * var(--app-font-scale));
-}
-.van-field__label {
-  font-size: calc(16px * var(--app-font-scale));
-}
-.van-field input {
-  font-size: calc(16px * var(--app-font-scale));
+/* Vant 基础间距：padding 等尺寸跟随温和缩放（大1/更大1.2/最大1.4） */
+:root {
+  --van-padding-base: calc(4px * var(--app-spacing-scale));
+  --van-padding-xs: calc(8px * var(--app-spacing-scale));
+  --van-padding-sm: calc(12px * var(--app-spacing-scale));
+  --van-padding-md: calc(16px * var(--app-spacing-scale));
+  --van-padding-lg: calc(24px * var(--app-spacing-scale));
+  --van-padding-xl: calc(32px * var(--app-spacing-scale));
 }
 
 /* iPad 及以上大屏适配：字号进一步放大（老年人大屏可读性），无内容限宽 */
@@ -205,19 +203,13 @@ body {
     --van-uploader-icon-size: calc(27.6px * var(--app-icon-scale));
     --van-uploader-loading-icon-size: calc(25.3px * var(--app-icon-scale));
     --van-uploader-mask-icon-size: calc(25.3px * var(--app-icon-scale));
-  }
 
-  /* 显式类兜底同步放大（变量不敏感组件） */
-  .van-button {
-    font-size: calc(18px * var(--app-font-scale));
-  }
-  .van-cell__title {
-    font-size: calc(20px * var(--app-font-scale));
-  }
-  .van-field__label {
-    font-size: calc(18px * var(--app-font-scale));
-  }
-  .van-field input {
-    font-size: calc(18px * var(--app-font-scale));
+    /* 基础间距：iPad 基础放大 1.15 倍后随间距档位缩放 */
+    --van-padding-base: calc(4.6px * var(--app-spacing-scale));
+    --van-padding-xs: calc(9.2px * var(--app-spacing-scale));
+    --van-padding-sm: calc(13.8px * var(--app-spacing-scale));
+    --van-padding-md: calc(18.4px * var(--app-spacing-scale));
+    --van-padding-lg: calc(27.6px * var(--app-spacing-scale));
+    --van-padding-xl: calc(36.8px * var(--app-spacing-scale));
   }
 }
