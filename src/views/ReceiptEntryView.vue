@@ -205,7 +205,7 @@
 import { ref, reactive, computed, onMounted } from 'vue'
 import { useRouter } from 'vue-router'
 import { showToast } from 'vant'
-import { createRawMaterialReceipt } from '@/api/receipt'
+import { createRawMaterialReceipt, confirmRawMaterialReceipt } from '@/api/receipt'
 import { getBasicDataSimpleList, getProductionBatchPage, createProductionBatch } from '@/api/basicData'
 
 /** 原料验收录入页（FE-2.4，375px 全链路） */
@@ -431,7 +431,7 @@ const handleConfirm = async () => {
   }
   submitting.value = true
   try {
-    await createRawMaterialReceipt({
+    const receiptId = await createRawMaterialReceipt({
       supplierId: form.supplierId,
       productionBatchId: form.productionBatchId,
       warehouseId: form.warehouseId,
@@ -447,7 +447,13 @@ const handleConfirm = async () => {
         deductionReason: it.deductionReason,
       })),
     })
-    showToast({ message: '验收单已创建', type: 'success' })
+    // 立即确认（DRAFT→CONFIRMED，生成原料入库流水+库存余额）；确认失败时草稿已建，提示到 PC 处理
+    try {
+      await confirmRawMaterialReceipt(Number(receiptId))
+      showToast({ message: '验收单已创建并确认', type: 'success' })
+    } catch (e2) {
+      showToast({ message: `草稿已创建，确认失败：${e2.message || '请到 PC 重试'}`, type: 'fail' })
+    }
     router.back()
   } catch (e) {
     showToast({ message: e.message || '提交失败', type: 'fail' })
