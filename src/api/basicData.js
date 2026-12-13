@@ -11,3 +11,7 @@ export const getBasicDataSimpleList = (apiPath) =>
 // 生产批次分页（批次无 simple-list，用 page 取全部做下拉）
 export const getProductionBatchPage = (params) =>
   request.get('/fruit/production-batch/page', { params })
+
+// 创建生产批次（移动验收录入页当场新建）
+export const createProductionBatch = (data) =>
+  request.post('/fruit/production-batch/create', data)

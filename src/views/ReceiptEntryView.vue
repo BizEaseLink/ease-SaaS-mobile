@@ -26,7 +26,11 @@
         readonly
         placeholder="请选择生产批次"
         @click="openPicker('batch')"
-      />
+      >
+        <template #right-icon>
+          <van-icon name="plus" class="add-batch-icon" @click.stop="openBatchForm" />
+        </template>
+      </van-field>
       <van-field
         label="入库仓库"
         :model-value="warehouseName"
@@ -152,6 +156,48 @@
         @cancel="showDatePicker = false"
       />
     </van-popup>
+
+    <!-- 当场新建生产批次 -->
+    <van-popup v-model:show="showBatchForm" position="bottom">
+      <van-form @submit="submitBatchForm">
+        <van-cell-group inset>
+          <van-field
+            label="品种"
+            :model-value="batchForm.fruitTypeName"
+            is-link
+            readonly
+            placeholder="请选择品种"
+            @click="openBatchFruitTypePicker"
+          />
+          <van-field
+            label="开始日期"
+            v-model="batchForm.startDate"
+            placeholder="请选择开始日期"
+            readonly
+            @click="showBatchDatePicker = true"
+          />
+        </van-cell-group>
+        <div class="batch-form-actions">
+          <van-button block type="primary" native-type="submit" :loading="batchSubmitting">
+            创建批次
+          </van-button>
+        </div>
+      </van-form>
+    </van-popup>
+    <van-popup v-model:show="showBatchFruitTypePicker" position="bottom">
+      <van-picker
+        :columns="fruitTypeColumns"
+        @confirm="onBatchFruitTypeConfirm"
+        @cancel="showBatchFruitTypePicker = false"
+      />
+    </van-popup>
+    <van-popup v-model:show="showBatchDatePicker" position="bottom">
+      <van-date-picker
+        :columns-type="['year', 'month', 'day']"
+        @confirm="onBatchDateConfirm"
+        @cancel="showBatchDatePicker = false"
+      />
+    </van-popup>
   </div>
 </template>
 
@@ -160,7 +206,7 @@ import { ref, reactive, computed, onMounted } from 'vue'
 import { useRouter } from 'vue-router'
 import { showToast } from 'vant'
 import { createRawMaterialReceipt } from '@/api/receipt'
-import { getBasicDataSimpleList, getProductionBatchPage } from '@/api/basicData'
+import { getBasicDataSimpleList, getProductionBatchPage, createProductionBatch } from '@/api/basicData'
 
 /** 原料验收录入页（FE-2.4，375px 全链路） */
 const router = useRouter()
@@ -221,6 +267,58 @@ const pickerVisible = reactive({
   product: false,
 })
 const showDatePicker = ref(false)
+
+// 当场新建生产批次
+const showBatchForm = ref(false)
+const showBatchFruitTypePicker = ref(false)
+const showBatchDatePicker = ref(false)
+const batchSubmitting = ref(false)
+const batchForm = reactive({
+  fruitTypeId: undefined,
+  fruitTypeName: '',
+  startDate: '',
+})
+
+const openBatchForm = () => {
+  batchForm.fruitTypeId = undefined
+  batchForm.fruitTypeName = ''
+  batchForm.startDate = ''
+  showBatchForm.value = true
+}
+const openBatchFruitTypePicker = () => {
+  showBatchFruitTypePicker.value = true
+}
+const onBatchFruitTypeConfirm = ({ selectedValues }) => {
+  const id = Number(selectedValues[0])
+  batchForm.fruitTypeId = id
+  batchForm.fruitTypeName = fruitTypeOptions.value.find((f) => f.id === id)?.name ?? ''
+  showBatchFruitTypePicker.value = false
+}
+const onBatchDateConfirm = ({ selectedValues }) => {
+  batchForm.startDate = selectedValues.join('-')
+  showBatchDatePicker.value = false
+}
+const submitBatchForm = async () => {
+  if (!batchForm.fruitTypeId) return showToast({ message: '请选择品种', type: 'fail' })
+  if (!batchForm.startDate) return showToast({ message: '请选择开始日期', type: 'fail' })
+  batchSubmitting.value = true
+  try {
+    const newId = await createProductionBatch({
+      fruitTypeId: batchForm.fruitTypeId,
+      startDate: batchForm.startDate,
+    })
+    showToast({ message: '批次已创建', type: 'success' })
+    showBatchForm.value = false
+    // 刷新批次下拉并自动选中新建批次
+    const refreshed = await getProductionBatchPage({ pageNo: 1, pageSize: 100 })
+    batchOptions.value = refreshed?.list ?? batchOptions.value
+    form.productionBatchId = Number(newId)
+  } catch (e) {
+    showToast({ message: e.message || '创建批次失败', type: 'fail' })
+  } finally {
+    batchSubmitting.value = false
+  }
+}
 
 const loadOptions = async () => {
   const [suppliers, batches, warehouses, fruitTypes, products] = await Promise.all([
@@ -393,5 +491,13 @@ onMounted(() => {
 }
 .receipt-submit {
   margin: 24px 16px;
+}
+.add-batch-icon {
+  color: #1989fa;
+  font-size: 20px;
+  padding: 0 4px;
+}
+.batch-form-actions {
+  padding: 16px;
 }
 </style>
