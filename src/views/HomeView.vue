@@ -22,6 +22,11 @@
       </div>
     </div>
 
+    <van-cell-group inset title="业务操作">
+      <van-cell title="原料验收" icon="todo-list-o" is-link @click="router.push('/receipt-entry')" />
+      <van-cell title="生产录入" icon="records" is-link @click="router.push('/production-entry')" />
+    </van-cell-group>
+
     <van-cell-group inset title="基础资料分类">
       <van-cell
         v-for="item in catalog"
