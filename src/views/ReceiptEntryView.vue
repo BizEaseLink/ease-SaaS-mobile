@@ -50,6 +50,7 @@
 
     <!-- 明细录入 -->
     <van-cell-group inset title="明细录入">
+      <div class="receipt-items-tip">每张验收单限一个品种，一次到货多品种请拆单。</div>
       <van-field
         v-for="(item, index) in form.items"
         :key="index"
@@ -387,7 +388,8 @@ const onDeductionByWeight = (item) => {
 }
 
 const calcAccepted = (item) => {
-  if (!item.supplierWeight || !item.deductionWeight) return '—'
+  // 扣减有效（已填扣减比例或扣减重量，含 0）时显示净重，未填时显示 '—'
+  if (!item.supplierWeight || item.deductionWeight == null || item.deductionWeight === '') return '—'
   return (Number(item.supplierWeight) - Number(item.deductionWeight)).toFixed(3)
 }
 const calcSettlement = (item) => {
@@ -396,6 +398,7 @@ const calcSettlement = (item) => {
 }
 
 const addItem = () => {
+  showToast('每张验收单限一个品种，多品种请拆单')
   form.items.push({
     fruitTypeId: undefined,
     fruitTypeName: '',
@@ -478,6 +481,12 @@ onMounted(() => {
   flex-wrap: wrap;
   align-items: center;
   gap: 6px;
+}
+.receipt-items-tip {
+  margin: 12px 16px 0;
+  color: #969799;
+  font-size: calc(12px * var(--app-font-scale));
+  line-height: 1.5;
 }
 .calc-text {
   color: #07c160;
