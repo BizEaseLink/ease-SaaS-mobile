@@ -475,26 +475,26 @@ onMounted(() => {
 }
 .calc-text {
   color: #07c160;
-  font-size: 12px;
+  font-size: calc(12px * var(--app-font-scale));
   white-space: nowrap;
 }
 .remove-icon {
   color: #ee0a24;
-  font-size: 18px;
+  font-size: calc(18px * var(--app-icon-scale));
   padding: 0 4px;
 }
 .add-item {
   text-align: center;
   padding: 12px;
   color: #1989fa;
-  font-size: 14px;
+  font-size: calc(14px * var(--app-font-scale));
 }
 .receipt-submit {
   margin: 24px 16px;
 }
 .add-batch-icon {
   color: #1989fa;
-  font-size: 20px;
+  font-size: calc(20px * var(--app-icon-scale));
   padding: 0 4px;
 }
 .batch-form-actions {
