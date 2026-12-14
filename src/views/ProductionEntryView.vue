@@ -130,6 +130,7 @@ import { useRouter } from 'vue-router'
 import { showToast } from 'vant'
 import { getBasicDataSimpleList, getProductionBatchPage, getProductionBatchStatistics } from '@/api/basicData'
 import { createProductionRecord, confirmProductionRecord } from '@/api/productionRecord'
+import { getDictDataByType } from '@/api/dict'
 
 /** 生产录入页（FE-3.3，接入 BE-3.2 生产记录 API） */
 const router = useRouter()
@@ -197,14 +198,13 @@ const toColumns = (list, textKey) => list.map((x) => ({ text: x[textKey], value:
 const fruitTypeColumns = computed(() => toColumns(fruitTypeOptions.value, 'name'))
 const batchColumns = computed(() => toColumns(batchOptions.value, 'batchNo'))
 
-// 加工重量单位：label 展示、factor 换算 kg（与后端 inputWeight 单位 kg 契约一致，前端辅助换算，后端重算为准）
-const unitLabelMap = { kg: '千克', jin: '斤' }
+// 加工重量单位：从 FRUIT_UNIT 字典取，仅保留 kg/斤（与后端 UnitConvertUtil 口径一致，前端辅助换算，后端重算为准）
 const unitFactorMap = { kg: 1, jin: 0.5 }
-const weightUnitColumns = [
-  { text: '千克', value: 'kg' },
-  { text: '斤', value: 'jin' },
-]
-const inputWeightUnitLabel = computed(() => unitLabelMap[form.inputWeightUnit] ?? form.inputWeightUnit)
+const weightUnitOptions = ref([])
+const weightUnitColumns = computed(() => weightUnitOptions.value)
+const inputWeightUnitLabel = computed(
+  () => weightUnitOptions.value.find((u) => u.value === form.inputWeightUnit)?.label ?? form.inputWeightUnit
+)
 const toKgWeight = (qty, unit) => {
   const f = unitFactorMap[unit]
   return f == null ? null : Number((Number(qty) * f).toFixed(3))
@@ -261,6 +261,23 @@ const loadOptions = async () => {
   employeeOptions.value = employees ?? []
 }
 
+// 加工重量单位下拉：从 FRUIT_UNIT 字典取，过滤仅保留 kg/斤，兜底硬编码两项保证可用
+const FALLBACK_WEIGHT_UNITS = [
+  { label: '千克', value: 'kg' },
+  { label: '斤', value: 'jin' },
+]
+const loadWeightUnits = async () => {
+  try {
+    const list = await getDictDataByType('FRUIT_UNIT')
+    const filtered = (list ?? []).filter((d) => d.value === 'kg' || d.value === 'jin')
+    weightUnitOptions.value = filtered.length
+      ? filtered.map((d) => ({ label: d.label, value: d.value }))
+      : FALLBACK_WEIGHT_UNITS
+  } catch (e) {
+    weightUnitOptions.value = FALLBACK_WEIGHT_UNITS
+  }
+}
+
 const onPickerConfirm = (key, { selectedValues }) => {
   const id = Number(selectedValues[0])
   if (key === 'fruitType') form.fruitTypeId = id
@@ -313,7 +330,7 @@ const handleConfirm = async () => {
 }
 
 onMounted(async () => {
-  await loadOptions()
+  await Promise.all([loadOptions(), loadWeightUnits()])
   // 生产日期每次默认今天，不持久化（覆盖上次日期值）
   const today = todayArray()
   form.productionDate = today.join('-')
