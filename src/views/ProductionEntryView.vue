@@ -41,11 +41,15 @@
         placeholder="选择批次后自动显示"
       />
       <van-field
-        label="加工重量(kg)"
+        label="加工重量"
         v-model.number="form.inputWeight"
         type="number"
-        placeholder="请输入员工实际去皮重量"
-      />
+        :placeholder="`请输入加工重量(${inputWeightUnitLabel})`"
+      >
+        <template #right-icon>
+          <span class="unit-toggle" @click.stop="showWeightUnitPicker = true">{{ inputWeightUnitLabel }}</span>
+        </template>
+      </van-field>
       <van-field
         label="员工"
         :model-value="employeeName"
@@ -108,6 +112,15 @@
         @cancel="showDatePicker = false"
       />
     </van-popup>
+    <!-- 加工重量单位选择 -->
+    <van-popup v-model:show="showWeightUnitPicker" position="bottom">
+      <van-picker
+        :model-value="[form.inputWeightUnit]"
+        :columns="weightUnitColumns"
+        @confirm="onWeightUnitConfirm"
+        @cancel="showWeightUnitPicker = false"
+      />
+    </van-popup>
   </div>
 </template>
 
@@ -127,6 +140,7 @@ const form = reactive({
   fruitTypeId: undefined,
   productionBatchId: undefined,
   inputWeight: undefined,
+  inputWeightUnit: 'kg',
   employeeId: undefined,
   peelCorePieceworkQty: undefined,
   remark: '',
@@ -134,7 +148,7 @@ const form = reactive({
 
 // 表单记忆（localStorage）：除生产日期外，其余字段持久化
 const STORAGE_KEY = 'production-entry-form'
-const PERSIST_FIELDS = ['fruitTypeId', 'productionBatchId', 'inputWeight', 'employeeId', 'peelCorePieceworkQty', 'remark']
+const PERSIST_FIELDS = ['fruitTypeId', 'productionBatchId', 'inputWeight', 'inputWeightUnit', 'employeeId', 'peelCorePieceworkQty', 'remark']
 
 const todayArray = () => {
   const d = new Date()
@@ -183,6 +197,19 @@ const toColumns = (list, textKey) => list.map((x) => ({ text: x[textKey], value:
 const fruitTypeColumns = computed(() => toColumns(fruitTypeOptions.value, 'name'))
 const batchColumns = computed(() => toColumns(batchOptions.value, 'batchNo'))
 
+// 加工重量单位：label 展示、factor 换算 kg（与后端 inputWeight 单位 kg 契约一致，前端辅助换算，后端重算为准）
+const unitLabelMap = { kg: '千克', jin: '斤' }
+const unitFactorMap = { kg: 1, jin: 0.5 }
+const weightUnitColumns = [
+  { text: '千克', value: 'kg' },
+  { text: '斤', value: 'jin' },
+]
+const inputWeightUnitLabel = computed(() => unitLabelMap[form.inputWeightUnit] ?? form.inputWeightUnit)
+const toKgWeight = (qty, unit) => {
+  const f = unitFactorMap[unit]
+  return f == null ? null : Number((Number(qty) * f).toFixed(3))
+}
+
 // 员工搜索：按编码 + 姓名过滤
 const employeeSearchKeyword = ref('')
 const filteredEmployeeColumns = computed(() => {
@@ -221,6 +248,7 @@ watch(() => form.productionBatchId, (id) => loadRawMaterialTotal(id), { immediat
 
 const showDatePicker = ref(false)
 const datePickerValue = ref(todayArray())
+const showWeightUnitPicker = ref(false)
 
 const loadOptions = async () => {
   const [fruitTypes, batches, employees] = await Promise.all([
@@ -250,6 +278,11 @@ const onDateConfirm = ({ selectedValues }) => {
   showDatePicker.value = false
 }
 
+const onWeightUnitConfirm = ({ selectedValues }) => {
+  form.inputWeightUnit = selectedValues[0]
+  showWeightUnitPicker.value = false
+}
+
 const submitting = ref(false)
 const handleConfirm = async () => {
   if (!form.productionDate) return showToast({ message: '请选择生产日期', type: 'fail' })
@@ -265,7 +298,7 @@ const handleConfirm = async () => {
       fruitTypeId: form.fruitTypeId,
       productionBatchId: form.productionBatchId,
       employeeId: form.employeeId,
-      inputWeight: form.inputWeight,
+      inputWeight: toKgWeight(form.inputWeight, form.inputWeightUnit),
       pieceworkQuantity: form.peelCorePieceworkQty,
       remark: form.remark,
     })
@@ -297,5 +330,11 @@ onMounted(async () => {
 }
 .production-submit {
   margin: 24px 16px;
+}
+.unit-toggle {
+  color: #1989fa;
+  font-size: calc(14px * var(--app-font-scale));
+  padding: 0 8px;
+  white-space: nowrap;
 }
 </style>
