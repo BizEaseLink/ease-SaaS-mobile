@@ -33,16 +33,18 @@
         readonly
         placeholder="请选择生产批次"
         @click="pickerVisible.batch = true"
-      >
-        <template #right-icon>
-          <van-icon name="plus" class="add-batch-icon" @click.stop="openBatchForm" />
-        </template>
-      </van-field>
+      />
       <van-field
-        label="投入重量(kg)"
+        label="原料总量(kg)"
+        :model-value="rawMaterialTotal || '-'"
+        readonly
+        placeholder="选择批次后自动显示"
+      />
+      <van-field
+        label="加工重量(kg)"
         v-model.number="form.inputWeight"
         type="number"
-        placeholder="请输入投入重量"
+        placeholder="请输入员工实际去皮重量"
       />
       <van-field
         label="员工"
@@ -72,7 +74,7 @@
       <van-button block type="primary" :loading="submitting" @click="handleConfirm">确认</van-button>
     </div>
 
-    <!-- 选择器弹层 -->
+    <!-- 品种选择器 -->
     <van-popup v-model:show="pickerVisible.fruitType" position="bottom">
       <van-picker
         :columns="fruitTypeColumns"
@@ -80,6 +82,7 @@
         @cancel="pickerVisible.fruitType = false"
       />
     </van-popup>
+    <!-- 批次选择器 -->
     <van-popup v-model:show="pickerVisible.batch" position="bottom">
       <van-picker
         :columns="batchColumns"
@@ -87,73 +90,35 @@
         @cancel="pickerVisible.batch = false"
       />
     </van-popup>
+    <!-- 员工选择器（搜索：编码 + 姓名） -->
     <van-popup v-model:show="pickerVisible.employee" position="bottom">
+      <van-search v-model="employeeSearchKeyword" placeholder="按编码 / 姓名搜索" />
       <van-picker
-        :columns="employeeColumns"
+        :columns="filteredEmployeeColumns"
         @confirm="onPickerConfirm('employee', $event)"
         @cancel="pickerVisible.employee = false"
       />
     </van-popup>
+    <!-- 日期选择器 -->
     <van-popup v-model:show="showDatePicker" position="bottom">
       <van-date-picker
+        v-model="datePickerValue"
         :columns-type="['year', 'month', 'day']"
         @confirm="onDateConfirm"
         @cancel="showDatePicker = false"
-      />
-    </van-popup>
-
-    <!-- 当场新建生产批次 -->
-    <van-popup v-model:show="showBatchForm" position="bottom">
-      <van-form @submit="submitBatchForm">
-        <van-cell-group inset>
-          <van-field
-            label="品种"
-            :model-value="batchForm.fruitTypeName"
-            is-link
-            readonly
-            placeholder="请选择品种"
-            @click="pickerVisible.batchFruitType = true"
-          />
-          <van-field
-            label="开始日期"
-            v-model="batchForm.startDate"
-            placeholder="请选择开始日期"
-            readonly
-            @click="showBatchDatePicker = true"
-          />
-        </van-cell-group>
-        <div class="batch-form-actions">
-          <van-button block type="primary" native-type="submit" :loading="batchSubmitting">
-            创建批次
-          </van-button>
-        </div>
-      </van-form>
-    </van-popup>
-    <van-popup v-model:show="pickerVisible.batchFruitType" position="bottom">
-      <van-picker
-        :columns="fruitTypeColumns"
-        @confirm="onBatchFruitTypeConfirm"
-        @cancel="pickerVisible.batchFruitType = false"
-      />
-    </van-popup>
-    <van-popup v-model:show="showBatchDatePicker" position="bottom">
-      <van-date-picker
-        :columns-type="['year', 'month', 'day']"
-        @confirm="onBatchDateConfirm"
-        @cancel="showBatchDatePicker = false"
       />
     </van-popup>
   </div>
 </template>
 
 <script setup>
-import { ref, reactive, computed, onMounted } from 'vue'
+import { ref, reactive, computed, onMounted, watch } from 'vue'
 import { useRouter } from 'vue-router'
 import { showToast } from 'vant'
-import { getBasicDataSimpleList, getProductionBatchPage, createProductionBatch } from '@/api/basicData'
+import { getBasicDataSimpleList, getProductionBatchPage, getProductionBatchStatistics } from '@/api/basicData'
 import { createProductionRecord, confirmProductionRecord } from '@/api/productionRecord'
 
-/** 生产录入页（FE-3.3，UI 骨架，等后端 BE-3.2 生产记录 API 就绪后填充提交） */
+/** 生产录入页（FE-3.3，接入 BE-3.2 生产记录 API） */
 const router = useRouter()
 const onBack = () => router.back()
 
@@ -166,6 +131,40 @@ const form = reactive({
   peelCorePieceworkQty: undefined,
   remark: '',
 })
+
+// 表单记忆（localStorage）：除生产日期外，其余字段持久化
+const STORAGE_KEY = 'production-entry-form'
+const PERSIST_FIELDS = ['fruitTypeId', 'productionBatchId', 'inputWeight', 'employeeId', 'peelCorePieceworkQty', 'remark']
+
+const todayArray = () => {
+  const d = new Date()
+  const m = String(d.getMonth() + 1).padStart(2, '0')
+  const day = String(d.getDate()).padStart(2, '0')
+  return [String(d.getFullYear()), m, day]
+}
+
+const restoreForm = () => {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY)
+    if (!raw) return
+    const saved = JSON.parse(raw)
+    PERSIST_FIELDS.forEach((k) => {
+      if (saved[k] !== undefined && saved[k] !== null) form[k] = saved[k]
+    })
+  } catch (e) {
+    /* 忽略读取异常，按空表单处理 */
+  }
+}
+
+const persistForm = () => {
+  const data = {}
+  PERSIST_FIELDS.forEach((k) => {
+    data[k] = form[k]
+  })
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(data))
+}
+
+watch(form, persistForm, { deep: true })
 
 // 下拉选项
 const fruitTypeOptions = ref([])
@@ -183,25 +182,45 @@ const employeeName = computed(
 const toColumns = (list, textKey) => list.map((x) => ({ text: x[textKey], value: x.id }))
 const fruitTypeColumns = computed(() => toColumns(fruitTypeOptions.value, 'name'))
 const batchColumns = computed(() => toColumns(batchOptions.value, 'batchNo'))
-const employeeColumns = computed(() => toColumns(employeeOptions.value, 'name'))
+
+// 员工搜索：按编码 + 姓名过滤
+const employeeSearchKeyword = ref('')
+const filteredEmployeeColumns = computed(() => {
+  const kw = employeeSearchKeyword.value.trim().toLowerCase()
+  const list = !kw
+    ? employeeOptions.value
+    : employeeOptions.value.filter(
+        (e) =>
+          String(e.code ?? '').toLowerCase().includes(kw) ||
+          String(e.name ?? '').toLowerCase().includes(kw)
+      )
+  return toColumns(list, 'name')
+})
 
 const pickerVisible = reactive({
   fruitType: false,
   batch: false,
   employee: false,
-  batchFruitType: false,
 })
-const showDatePicker = ref(false)
 
-// 当场新建生产批次
-const showBatchForm = ref(false)
-const showBatchDatePicker = ref(false)
-const batchSubmitting = ref(false)
-const batchForm = reactive({
-  fruitTypeId: undefined,
-  fruitTypeName: '',
-  startDate: '',
-})
+// 原料总量：选批次后调 statistics 取累计1（原料入库累计）显示，只读不提交
+const rawMaterialTotal = ref('')
+const loadRawMaterialTotal = async (batchId) => {
+  if (!batchId) {
+    rawMaterialTotal.value = ''
+    return
+  }
+  try {
+    const stat = await getProductionBatchStatistics(batchId)
+    rawMaterialTotal.value = stat?.totalInputWeight != null ? String(stat.totalInputWeight) : ''
+  } catch (e) {
+    rawMaterialTotal.value = ''
+  }
+}
+watch(() => form.productionBatchId, (id) => loadRawMaterialTotal(id), { immediate: true })
+
+const showDatePicker = ref(false)
+const datePickerValue = ref(todayArray())
 
 const loadOptions = async () => {
   const [fruitTypes, batches, employees] = await Promise.all([
@@ -214,53 +233,20 @@ const loadOptions = async () => {
   employeeOptions.value = employees ?? []
 }
 
-const openBatchForm = () => {
-  batchForm.fruitTypeId = undefined
-  batchForm.fruitTypeName = ''
-  batchForm.startDate = ''
-  showBatchForm.value = true
-}
-const onBatchFruitTypeConfirm = ({ selectedValues }) => {
-  const id = Number(selectedValues[0])
-  batchForm.fruitTypeId = id
-  batchForm.fruitTypeName = fruitTypeOptions.value.find((f) => f.id === id)?.name ?? ''
-  pickerVisible.batchFruitType = false
-}
-const onBatchDateConfirm = ({ selectedValues }) => {
-  batchForm.startDate = selectedValues.join('-')
-  showBatchDatePicker.value = false
-}
-const submitBatchForm = async () => {
-  if (!batchForm.fruitTypeId) return showToast({ message: '请选择品种', type: 'fail' })
-  if (!batchForm.startDate) return showToast({ message: '请选择开始日期', type: 'fail' })
-  batchSubmitting.value = true
-  try {
-    const newId = await createProductionBatch({
-      fruitTypeId: batchForm.fruitTypeId,
-      startDate: batchForm.startDate,
-    })
-    showToast({ message: '批次已创建', type: 'success' })
-    showBatchForm.value = false
-    const refreshed = await getProductionBatchPage({ pageNo: 1, pageSize: 100 })
-    batchOptions.value = refreshed?.list ?? batchOptions.value
-    form.productionBatchId = Number(newId)
-  } catch (e) {
-    showToast({ message: e.message || '创建批次失败', type: 'fail' })
-  } finally {
-    batchSubmitting.value = false
-  }
-}
-
 const onPickerConfirm = (key, { selectedValues }) => {
   const id = Number(selectedValues[0])
   if (key === 'fruitType') form.fruitTypeId = id
   if (key === 'batch') form.productionBatchId = id
-  if (key === 'employee') form.employeeId = id
+  if (key === 'employee') {
+    form.employeeId = id
+    employeeSearchKeyword.value = ''
+  }
   pickerVisible[key] = false
 }
 
 const onDateConfirm = ({ selectedValues }) => {
   form.productionDate = selectedValues.join('-')
+  datePickerValue.value = selectedValues
   showDatePicker.value = false
 }
 
@@ -269,7 +255,7 @@ const handleConfirm = async () => {
   if (!form.productionDate) return showToast({ message: '请选择生产日期', type: 'fail' })
   if (!form.fruitTypeId) return showToast({ message: '请选择品种', type: 'fail' })
   if (!form.productionBatchId) return showToast({ message: '请选择生产批次', type: 'fail' })
-  if (!form.inputWeight) return showToast({ message: '请输入投入重量', type: 'fail' })
+  if (!form.inputWeight) return showToast({ message: '请输入加工重量', type: 'fail' })
   if (!form.employeeId) return showToast({ message: '请选择员工', type: 'fail' })
   if (!form.peelCorePieceworkQty) return showToast({ message: '请输入去皮去心计件数量', type: 'fail' })
   submitting.value = true
@@ -293,8 +279,13 @@ const handleConfirm = async () => {
   }
 }
 
-onMounted(() => {
-  loadOptions()
+onMounted(async () => {
+  await loadOptions()
+  // 生产日期每次默认今天，不持久化（覆盖上次日期值）
+  const today = todayArray()
+  form.productionDate = today.join('-')
+  datePickerValue.value = today
+  restoreForm()
 })
 </script>
 
@@ -306,13 +297,5 @@ onMounted(() => {
 }
 .production-submit {
   margin: 24px 16px;
-}
-.add-batch-icon {
-  color: #1989fa;
-  font-size: calc(20px * var(--app-icon-scale));
-  padding: 0 4px;
-}
-.batch-form-actions {
-  padding: 16px;
 }
 </style>

@@ -12,6 +12,10 @@ export const getBasicDataSimpleList = (apiPath) =>
 export const getProductionBatchPage = (params) =>
   request.get('/fruit/production-batch/page', { params })
 
+// 生产批次统计（累计1 原料入库 = totalInputWeight，D18）
+export const getProductionBatchStatistics = (batchId) =>
+  request.get('/fruit/production-batch/statistics', { params: { batchId } })
+
 // 创建生产批次（移动验收录入页当场新建）
 export const createProductionBatch = (data) =>
   request.post('/fruit/production-batch/create', data)
