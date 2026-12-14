@@ -59,12 +59,6 @@
         @click="pickerVisible.employee = true"
       />
       <van-field
-        label="去皮去心计件数量"
-        v-model.number="form.peelCorePieceworkQty"
-        type="number"
-        placeholder="请输入计件数量"
-      />
-      <van-field
         label="备注"
         v-model="form.remark"
         type="textarea"
@@ -143,13 +137,12 @@ const form = reactive({
   inputWeight: undefined,
   inputWeightUnit: 'kg',
   employeeId: undefined,
-  peelCorePieceworkQty: undefined,
   remark: '',
 })
 
 // 表单记忆（localStorage）：除生产日期外，其余字段持久化
 const STORAGE_KEY = 'production-entry-form'
-const PERSIST_FIELDS = ['fruitTypeId', 'productionBatchId', 'inputWeight', 'inputWeightUnit', 'employeeId', 'peelCorePieceworkQty', 'remark']
+const PERSIST_FIELDS = ['fruitTypeId', 'productionBatchId', 'inputWeight', 'inputWeightUnit', 'employeeId', 'remark']
 
 const todayArray = () => {
   const d = new Date()
@@ -307,7 +300,6 @@ const handleConfirm = async () => {
   if (!form.productionBatchId) return showToast({ message: '请选择生产批次', type: 'fail' })
   if (!form.inputWeight) return showToast({ message: '请输入加工重量', type: 'fail' })
   if (!form.employeeId) return showToast({ message: '请选择员工', type: 'fail' })
-  if (!form.peelCorePieceworkQty) return showToast({ message: '请输入去皮去心计件数量', type: 'fail' })
   submitting.value = true
   try {
     const recordId = await createProductionRecord({
@@ -316,7 +308,7 @@ const handleConfirm = async () => {
       productionBatchId: form.productionBatchId,
       employeeId: form.employeeId,
       inputWeight: toKgWeight(form.inputWeight, form.inputWeightUnit),
-      pieceworkQuantity: form.peelCorePieceworkQty,
+      pieceworkQuantity: toKgWeight(form.inputWeight, form.inputWeightUnit),
       remark: form.remark,
     })
     await confirmProductionRecord(recordId)
