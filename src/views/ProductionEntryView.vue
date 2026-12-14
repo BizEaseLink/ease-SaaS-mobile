@@ -151,6 +151,7 @@ import { ref, reactive, computed, onMounted } from 'vue'
 import { useRouter } from 'vue-router'
 import { showToast } from 'vant'
 import { getBasicDataSimpleList, getProductionBatchPage, createProductionBatch } from '@/api/basicData'
+import { createProductionRecord, confirmProductionRecord } from '@/api/productionRecord'
 
 /** 生产录入页（FE-3.3，UI 骨架，等后端 BE-3.2 生产记录 API 就绪后填充提交） */
 const router = useRouter()
@@ -273,8 +274,17 @@ const handleConfirm = async () => {
   if (!form.peelCorePieceworkQty) return showToast({ message: '请输入去皮去心计件数量', type: 'fail' })
   submitting.value = true
   try {
-    // TODO: 等后端 BE-3.2 生产记录 create + confirm API 就绪后接入
-    showToast({ message: '生产记录提交（骨架，待后端 API）', type: 'success' })
+    const recordId = await createProductionRecord({
+      productionDate: form.productionDate,
+      fruitTypeId: form.fruitTypeId,
+      productionBatchId: form.productionBatchId,
+      employeeId: form.employeeId,
+      inputWeight: form.inputWeight,
+      pieceworkQuantity: form.peelCorePieceworkQty,
+      remark: form.remark,
+    })
+    await confirmProductionRecord(recordId)
+    showToast({ message: '生产记录已提交', type: 'success' })
     router.back()
   } catch (e) {
     showToast({ message: e.message || '提交失败', type: 'fail' })
