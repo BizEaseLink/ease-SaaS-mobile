@@ -77,7 +77,7 @@
             <van-field
               v-model.number="item.supplierWeight"
               type="number"
-              placeholder="到货重"
+              :placeholder="`到货重${unitLabelOf(item)}`"
               class="!w-70px"
               @change="onDeductionByWeight(item)"
             />
@@ -91,7 +91,7 @@
             <van-field
               v-model.number="item.deductionWeight"
               type="number"
-              placeholder="扣减重"
+              :placeholder="`扣减重${unitLabelOf(item)}`"
               class="!w-70px"
               @change="onDeductionByWeight(item)"
             />
@@ -101,7 +101,7 @@
               placeholder="单价"
               class="!w-60px"
             />
-            <span class="calc-text">净{{ calcAccepted(item) }}</span>
+            <span class="calc-text">净{{ calcAccepted(item) }}{{ unitLabelOf(item) }}</span>
             <span class="calc-text">结{{ calcSettlement(item) }}</span>
             <van-icon name="cross" class="remove-icon" @click="removeItem(index)" />
           </div>
@@ -244,6 +244,20 @@ const supplierName = computed(() => supplierOptions.value.find((s) => s.id === f
 const batchNo = computed(() => batchOptions.value.find((b) => b.id === form.productionBatchId)?.batchNo ?? '')
 const warehouseName = computed(() => warehouseOptions.value.find((w) => w.id === form.warehouseId)?.name ?? '')
 
+// 计量单位：label 展示、factor 换算（与后端 UnitConvertUtil/FRUIT_UNIT 字典一致，仅前端辅助计算，后端重算为准）
+const unitLabelMap = { kg: '千克', jin: '斤', ton: '吨', box_12_5: '12.5kg/箱', box_10: '10kg/箱', bag_20: '20kg/袋', piece: '件', basket: '筐' }
+const unitFactorMap = { kg: 1, jin: 0.5, ton: 1000, box_12_5: 12.5, box_10: 10, bag_20: 20 }
+// 从所选原料 SKU 带出计量单位
+const productUnit = (productId) => productOptions.value.find((p) => p.id === productId)?.unit ?? ''
+const unitLabelOf = (item) => {
+  const u = productUnit(item.productId)
+  return u ? (unitLabelMap[u] ?? u) : ''
+}
+const toKg = (qty, unit) => {
+  const f = unitFactorMap[unit]
+  return f == null ? null : qty * f
+}
+
 const toColumns = (list, textKey) => list.map((x) => ({ text: x[textKey], value: x.id }))
 const supplierColumns = computed(() => toColumns(supplierOptions.value, 'name'))
 const batchColumns = computed(() => toColumns(batchOptions.value, 'batchNo'))
@@ -251,7 +265,7 @@ const warehouseColumns = computed(() => toColumns(warehouseOptions.value, 'name'
 const fruitTypeColumns = computed(() => toColumns(fruitTypeOptions.value, 'name'))
 const productColumns = computed(() =>
   toColumns(
-    productOptions.value.filter((p) => p.fruitTypeId === currentItem.value?.fruitTypeId && p.isRawMaterial),
+    productOptions.value.filter((p) => p.fruitTypeId === currentItem.value?.fruitTypeId && p.category === 'RAW'),
     'name',
   ),
 )
@@ -394,7 +408,10 @@ const calcAccepted = (item) => {
 }
 const calcSettlement = (item) => {
   if (calcAccepted(item) === '—' || !item.unitPrice) return '—'
-  return (Number(calcAccepted(item)) * Number(item.unitPrice)).toFixed(2)
+  // 结算 = 净重(kg) × 单价(元/kg)，净重按产品单位换算为 kg
+  const kg = toKg(Number(calcAccepted(item)), productUnit(item.productId))
+  if (kg == null) return '—'
+  return (kg * Number(item.unitPrice)).toFixed(2)
 }
 
 const addItem = () => {
