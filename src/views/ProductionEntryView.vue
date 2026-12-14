@@ -53,11 +53,15 @@
       <van-field
         label="员工"
         :model-value="employeeName"
-        is-link
         readonly
         placeholder="请选择员工"
         @click="pickerVisible.employee = true"
-      />
+      >
+        <template #right-icon>
+          <van-icon v-if="form.employeeId" name="clear" class="employee-clear-icon" @click.stop="clearEmployee" />
+          <van-icon v-else name="arrow" />
+        </template>
+      </van-field>
       <van-field
         label="备注"
         v-model="form.remark"
@@ -293,6 +297,10 @@ const onWeightUnitConfirm = ({ selectedValues }) => {
   showWeightUnitPicker.value = false
 }
 
+const clearEmployee = () => {
+  form.employeeId = undefined
+}
+
 const submitting = ref(false)
 const handleConfirm = async () => {
   if (!form.productionDate) return showToast({ message: '请选择生产日期', type: 'fail' })
@@ -313,7 +321,7 @@ const handleConfirm = async () => {
     })
     await confirmProductionRecord(recordId)
     showToast({ message: '生产记录已提交', type: 'success' })
-    router.back()
+    form.employeeId = undefined
   } catch (e) {
     showToast({ message: e.message || '提交失败', type: 'fail' })
   } finally {
@@ -345,5 +353,10 @@ onMounted(async () => {
   font-size: calc(14px * var(--app-font-scale));
   padding: 0 8px;
   white-space: nowrap;
+}
+.employee-clear-icon {
+  color: #969799;
+  font-size: calc(18px * var(--app-icon-scale));
+  padding: 0 4px;
 }
 </style>

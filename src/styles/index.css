@@ -57,7 +57,16 @@ body {
 
   /* 提示与图标（图标独立温和缩放） */
   --van-toast-font-size: calc(15px * var(--app-font-scale));
+  --van-toast-max-width: 90vw;
+  --van-toast-text-min-width: calc(96px * var(--app-font-scale));
   --van-icon-size: calc(20px * var(--app-icon-scale));
+}
+
+/* toast：字号放大后宽度自适应内容，避免固定宽度导致内容换行/溢出 */
+.van-toast {
+  width: -webkit-fit-content;
+  width: fit-content;
+  min-width: var(--van-toast-text-min-width);
 }
 
 /* Vant 基础字号/行高：所有引用型组件字号自动跟随缩放（基础变量 + 直接 px 变量 + 图标尺寸） */
