@@ -198,7 +198,9 @@ const batchColumns = computed(() => toColumns(batchOptions.value, 'batchNo'))
 // 加工重量单位：从 FRUIT_UNIT 字典取，仅保留 kg/斤（与后端 UnitConvertUtil 口径一致，前端辅助换算，后端重算为准）
 const unitFactorMap = { kg: 1, jin: 0.5 }
 const weightUnitOptions = ref([])
-const weightUnitColumns = computed(() => weightUnitOptions.value)
+const weightUnitColumns = computed(() =>
+  weightUnitOptions.value.map((u) => ({ text: u.label, value: u.value }))
+)
 const inputWeightUnitLabel = computed(
   () => weightUnitOptions.value.find((u) => u.value === form.inputWeightUnit)?.label ?? form.inputWeightUnit
 )
