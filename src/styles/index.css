@@ -28,12 +28,16 @@ body {
   --van-cell-title-font-size: calc(17px * var(--app-font-scale));
   --van-cell-label-font-size: calc(14px * var(--app-font-scale));
   --van-cell-label-line-height: calc(22px * var(--app-font-scale));
+  --van-cell-line-height: calc(24px * var(--app-font-scale));
   --van-cell-value-font-size: calc(15px * var(--app-font-scale));
   --van-cell-vertical-padding: calc(14px * var(--app-font-scale));
 
   /* 表单 */
   --van-field-label-font-size: calc(16px * var(--app-font-scale));
   --van-field-input-font-size: calc(17px * var(--app-font-scale));
+
+  /* 搜索 */
+  --van-search-input-height: calc(34px * var(--app-font-scale));
 
   /* 按钮 */
   --van-button-font-size: calc(16px * var(--app-font-scale));
@@ -132,11 +136,14 @@ body {
     --van-cell-title-font-size: calc(20px * var(--app-font-scale));
     --van-cell-label-font-size: calc(16px * var(--app-font-scale));
     --van-cell-label-line-height: calc(26px * var(--app-font-scale));
+    --van-cell-line-height: calc(27.6px * var(--app-font-scale));
     --van-cell-value-font-size: calc(17px * var(--app-font-scale));
     --van-cell-vertical-padding: calc(16px * var(--app-font-scale));
 
     --van-field-label-font-size: calc(18px * var(--app-font-scale));
     --van-field-input-font-size: calc(18px * var(--app-font-scale));
+
+    --van-search-input-height: calc(39.1px * var(--app-font-scale));
 
     --van-button-font-size: calc(18px * var(--app-font-scale));
     --van-button-default-height: calc(56px * var(--app-font-scale));
