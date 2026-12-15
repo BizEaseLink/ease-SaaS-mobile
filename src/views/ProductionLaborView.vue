@@ -58,17 +58,17 @@
         >
           <div v-for="row in detailList" :key="row.id" class="card">
             <div class="card-head">
-              <span class="card-title">{{ row.employeeName || ('员工#' + row.employeeId) }}</span>
+              <span class="card-title">{{ empName(row.employeeId) || ('员工#' + row.employeeId) }}</span>
               <van-tag :type="settlementTagType(row.settlementStatus)">
                 {{ settlementLabel(row.settlementStatus) }}
               </van-tag>
             </div>
             <van-cell-group :border="false" class="card-body">
               <van-cell title="生产日期" :value="row.productionDate || '-'" />
-              <van-cell title="工序" :value="row.processTypeName || '-'" />
+              <van-cell title="工序" :value="processTypeName(row.processTypeId) || '-'" />
               <van-cell title="数量(kg)" :value="row.quantity || '-'" />
               <van-cell title="单价(元/kg)" :value="row.unitPrice || '-'" />
-              <van-cell title="金额(元)" :value="row.amount || '-'" />
+              <van-cell title="金额(元)" :value="calcAmount(row)" />
             </van-cell-group>
           </div>
           <van-empty v-if="!loading && detailList.length === 0" description="暂无计件明细" />
@@ -82,12 +82,12 @@
         <div class="summary-list">
           <div v-for="(row, idx) in summaryList" :key="idx" class="card">
             <div class="card-head">
-              <span class="card-title">{{ row.employeeName || ('员工#' + row.employeeId) }}</span>
+              <span class="card-title">{{ empName(row.employeeId) || ('员工#' + row.employeeId) }}</span>
               <span class="summary-amount">{{ row.amount || '0.00' }}</span>
             </div>
             <van-cell-group :border="false" class="card-body">
               <van-cell title="生产日期" :value="row.productionDate || '-'" />
-              <van-cell title="工序" :value="row.processTypeName || '-'" />
+              <van-cell title="工序" :value="processTypeName(row.processTypeId) || '-'" />
               <van-cell title="汇总数量(kg)" :value="row.quantity || '-'" />
               <van-cell title="汇总金额(元)" :value="row.amount || '-'" />
             </van-cell-group>
@@ -160,6 +160,15 @@ const filteredEmployeeColumns = computed(() => {
       )
   return list.map((e) => ({ text: e.name, value: e.id }))
 })
+
+// 名称映射（后端 RespVO 只返回编号，前端用下拉 options 做 id→name 映射，HIGH-2）
+const processTypeOptions = ref([])
+const fruitTypeOptions = ref([])
+const empName = (id) => employeeOptions.value.find((e) => e.id === id)?.name ?? ''
+const processTypeName = (id) => processTypeOptions.value.find((p) => p.id === id)?.name ?? ''
+const fruitTypeName = (id) => fruitTypeOptions.value.find((f) => f.id === id)?.name ?? ''
+// 金额本地计算（后端 labor-detail RespVO 无 amount 字段，只读视图按 数量×单价 展示）
+const calcAmount = (row) => (Number(row.quantity || 0) * Number(row.unitPrice || 0)).toFixed(2)
 
 const view = ref('detail')
 
@@ -254,8 +263,14 @@ const showStatusPicker = ref(false)
 const showEmployeePicker = ref(false)
 
 onMounted(async () => {
-  const employees = await getBasicDataSimpleList('/fruit/employee').catch(() => [])
+  const [employees, processes, types] = await Promise.all([
+    getBasicDataSimpleList('/fruit/employee').catch(() => []),
+    getBasicDataSimpleList('/fruit/process-type').catch(() => []),
+    getBasicDataSimpleList('/fruit/fruit-type').catch(() => []),
+  ])
   employeeOptions.value = employees ?? []
+  processTypeOptions.value = processes ?? []
+  fruitTypeOptions.value = types ?? []
 })
 </script>
 
