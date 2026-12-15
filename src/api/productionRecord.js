@@ -17,3 +17,11 @@ export const cancelProductionRecord = (id) =>
 // 查询生产记录分页
 export const getProductionRecordPage = (params) =>
   request.get('/fruit/production-record/page', { params })
+
+// 计件明细分页（阶段 4 FE-4.4，只读查看；字段含 settlementStatus 结算状态）
+export const getProductionLaborDetailPage = (params) =>
+  request.get('/fruit/production-labor-detail/page', { params })
+
+// 计件明细汇总（按员工/日期/工序，数量+金额；阶段 4 BE-4.3 summary 端点）
+export const getProductionLaborDetailSummary = (params) =>
+  request.get('/fruit/production-labor-detail/summary', { params })

@@ -31,6 +31,11 @@ const routes = [
     path: '/production-entry',
     name: 'productionEntry',
     component: () => import('@/views/ProductionEntryView.vue')
+  },
+  {
+    path: '/production-labor',
+    name: 'productionLabor',
+    component: () => import('@/views/ProductionLaborView.vue')
   }
 ]
 

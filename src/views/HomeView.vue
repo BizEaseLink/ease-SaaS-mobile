@@ -25,6 +25,7 @@
     <van-cell-group inset title="业务操作">
       <van-cell title="原料验收" icon="todo-list-o" is-link @click="router.push('/receipt-entry')" />
       <van-cell title="生产录入" icon="records" is-link @click="router.push('/production-entry')" />
+      <van-cell title="计件查看" icon="balance-o" is-link @click="router.push('/production-labor')" />
     </van-cell-group>
 
     <van-cell-group inset title="基础资料分类">
