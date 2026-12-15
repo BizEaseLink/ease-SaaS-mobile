@@ -163,12 +163,14 @@ const filteredEmployeeColumns = computed(() => {
 
 // 名称映射（后端 RespVO 只返回编号，前端用下拉 options 做 id→name 映射，HIGH-2）
 const processTypeOptions = ref([])
-const fruitTypeOptions = ref([])
 const empName = (id) => employeeOptions.value.find((e) => e.id === id)?.name ?? ''
 const processTypeName = (id) => processTypeOptions.value.find((p) => p.id === id)?.name ?? ''
-const fruitTypeName = (id) => fruitTypeOptions.value.find((f) => f.id === id)?.name ?? ''
 // 金额本地计算（后端 labor-detail RespVO 无 amount 字段，只读视图按 数量×单价 展示）
-const calcAmount = (row) => (Number(row.quantity || 0) * Number(row.unitPrice || 0)).toFixed(2)
+// 按"分"整数累加再转元，避免浮点误差（reviewer LOW，与 PC L3 同模式）
+const calcAmount = (row) => {
+  const cents = Math.round(Number(row.quantity || 0) * Number(row.unitPrice || 0) * 100)
+  return (cents / 100).toFixed(2)
+}
 
 const view = ref('detail')
 
@@ -263,14 +265,12 @@ const showStatusPicker = ref(false)
 const showEmployeePicker = ref(false)
 
 onMounted(async () => {
-  const [employees, processes, types] = await Promise.all([
+  const [employees, processes] = await Promise.all([
     getBasicDataSimpleList('/fruit/employee').catch(() => []),
     getBasicDataSimpleList('/fruit/process-type').catch(() => []),
-    getBasicDataSimpleList('/fruit/fruit-type').catch(() => []),
   ])
   employeeOptions.value = employees ?? []
   processTypeOptions.value = processes ?? []
-  fruitTypeOptions.value = types ?? []
 })
 </script>
 
